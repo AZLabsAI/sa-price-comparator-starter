@@ -1,10 +1,10 @@
 # SA Grocery Price Comparator Starter
 
-A production-ready, cloneable **Next.js App Router + TypeScript + Tailwind CSS** starter kit wired to the live **[AZ Labs Grocery Data API](https://azlabs.ai/products/grocery-api)** (`https://azlabs.ai/api/v1/grocery`).
+A cloneable **Next.js App Router + TypeScript + Tailwind CSS** starter kit wired to the live **[AZ Labs Grocery Data API](https://azlabs.ai/products/grocery-api)** (`https://azlabs.ai/api/v1/grocery`).
 
 Compare real-time shelf prices, loyalty-card discounts (**Xtra Savings**, **Smart Shopper**, **WRewards**), unit prices (`R/100g`, `R/100ml`), stock status, and promotions across **Pick n Pay, Checkers Sixty60, Woolworths, Shoprite, and Makro** across all 9 South African provinces.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAZLabsAI%2Fsa-price-comparator-starter&env=GROCERY_API_KEY&envDescription=Free+API+key+from+AZ+Labs+Dashboard+%28https%3A%2F%2Fazlabs.ai%2Fdashboard%29&envLink=https%3A%2F%2Fazlabs.ai%2Fdashboard&project-name=sa-price-comparator&repository-name=sa-price-comparator)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAZLabsAI%2Fsa-price-comparator-starter&env=GROCERY_API_KEY%2CGROCERY_STARTER_PASSWORD&envDescription=Free+API+key+from+AZ+Labs+Dashboard+%28https%3A%2F%2Fazlabs.ai%2Fdashboard%29&envLink=https%3A%2F%2Fazlabs.ai%2Fdashboard&project-name=sa-price-comparator&repository-name=sa-price-comparator)
 
 > **Works immediately with zero config:** When `GROCERY_API_KEY` is unset, the app automatically runs in **Demo Mode** with realistic South African sample snapshots and a clear setup banner — so Vercel previews look great right away.
 
@@ -38,7 +38,7 @@ Get a free key at [https://azlabs.ai/dashboard](https://azlabs.ai/dashboard), th
 cp .env.example .env.local
 ```
 
-Set `GROCERY_API_KEY=sk-azl-live-...` in `.env.local` (or leave it empty to explore Demo Mode).
+Set `GROCERY_API_KEY` and a separate `GROCERY_STARTER_PASSWORD` in `.env.local` (or leave it empty to explore Demo Mode).
 
 3. **Run locally**
 
@@ -64,13 +64,13 @@ npm run build
 
 Click the button below and paste your `GROCERY_API_KEY` when prompted:
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAZLabsAI%2Fsa-price-comparator-starter&env=GROCERY_API_KEY&envDescription=Free+API+key+from+AZ+Labs+Dashboard+%28https%3A%2F%2Fazlabs.ai%2Fdashboard%29&envLink=https%3A%2F%2Fazlabs.ai%2Fdashboard&project-name=sa-price-comparator&repository-name=sa-price-comparator)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAZLabsAI%2Fsa-price-comparator-starter&env=GROCERY_API_KEY%2CGROCERY_STARTER_PASSWORD&envDescription=Free+API+key+from+AZ+Labs+Dashboard+%28https%3A%2F%2Fazlabs.ai%2Fdashboard%29&envLink=https%3A%2F%2Fazlabs.ai%2Fdashboard&project-name=sa-price-comparator&repository-name=sa-price-comparator)
 
 ### Netlify
 
 1. Import `AZLabsAI/sa-price-comparator-starter` in Netlify.
 2. Build command: `npm run build` (Netlify auto-detects Next.js App Router).
-3. Add `GROCERY_API_KEY` under **Site configuration → Environment variables**.
+3. Add `GROCERY_API_KEY` and `GROCERY_STARTER_PASSWORD` under **Site configuration → Environment variables**.
 
 ### Cloudflare Workers / Pages
 
@@ -110,3 +110,11 @@ src/
 ## License
 
 MIT — see [LICENSE](./LICENSE).
+
+## Live access
+
+Use a server-only `GROCERY_API_KEY` and a different, random `GROCERY_STARTER_PASSWORD` of at least 16 characters. Enter only the starter password in the app over HTTPS. It stays in memory and travels in the `X-Starter-Password` header. Never place the API key in a public environment variable or share it with clients.
+
+Each running proxy instance allows 10 live requests per minute and 40 units per UTC day. Authentication attempts are capped separately. Upstream calls time out after 8 seconds and redirects are blocked. These in-memory counters reset on restart and do not coordinate serverless workers. Before opening access to other users, add individual authentication and a shared atomic quota at the gateway. Use a dedicated, low-quota API key.
+
+The comparison uses confirmed in-stock shelf prices. Member offers appear separately. A partial response has no savings figure. Each live comparison and store metadata request uses one local unit.

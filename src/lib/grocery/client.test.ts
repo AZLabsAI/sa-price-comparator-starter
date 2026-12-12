@@ -13,8 +13,8 @@ import { buildDemoCompareResponse, buildDemoStoresResponse } from "./demo";
 import type { CompareOffer } from "./types";
 
 describe("AZ Labs Grocery API helpers", () => {
-  it("uses lower memberPrice as effectivePrice when present", () => {
-    expect(effectivePrice({ price: 209.99, memberPrice: 169.99 })).toBe(169.99);
+  it("keeps member discounts separate from the shelf price", () => {
+    expect(effectivePrice({ price: 209.99, memberPrice: 169.99 })).toBe(209.99);
     expect(effectivePrice({ price: 29.99, memberPrice: null })).toBe(29.99);
     expect(effectivePrice({ price: null, memberPrice: null })).toBeNull();
   });
@@ -124,7 +124,8 @@ describe("AZ Labs Grocery API helpers", () => {
   it("returns structured demo fallback responses for SA staples", () => {
     const compare = buildDemoCompareResponse("Coca-Cola 2L", "gauteng");
     expect(compare.data.matches[0]?.name).toContain("Coca-Cola");
-    expect(compare.data.matches[0]?.cheapestStores).toContain("makro");
+    expect(compare.data.matches[0]?.offers.every((o) => o.sourceKind === "sample")).toBe(true);
+    expect(buildDemoCompareResponse("zzznomatch", "gauteng").data.matches).toEqual([]);
     expect(compare.data.area).toBe("gauteng");
 
     const stores = buildDemoStoresResponse();

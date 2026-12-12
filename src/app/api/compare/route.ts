@@ -1,3 +1,5 @@
+import { authorize, denied } from "@/lib/guard";
+import { shelfComparison } from "@/lib/grocery/types";
 import { NextRequest, NextResponse } from "next/server";
 import { fetchCompareLive, GroceryApiError, normalizeArea } from "@/lib/grocery/client";
 import { buildDemoCompareResponse } from "@/lib/grocery/demo";
@@ -24,6 +26,9 @@ export async function GET(request: NextRequest) {
   }
 
   const area = normalizeArea(searchParams.get("area"));
+  if (searchParams.has("area") && area !== searchParams.get("area")) {
+    return NextResponse.json({ error: { message: "Invalid pricing area." } }, { status: 400 });
+  }
   const rawLimit = searchParams.get("limit");
   const limit = rawLimit ? Math.max(1, Math.min(20, Number.parseInt(rawLimit, 10) || 5)) : 5;
   const includeBarcodes = searchParams.get("include") === "barcodes";
@@ -39,11 +44,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(payload);
   }
 
+  const access = authorize(request.headers.get("x-starter-password"));
+  if (access !== 200) return NextResponse.json(denied(access), { status: access });
   try {
     const result = await fetchCompareLive(apiKey, { query, area, limit, includeBarcodes });
     const payload: ProxyComparePayload = {
       demo: false,
-      data: result.data,
+      data: { ...result.data, matches: result.data.matches.map((m) => shelfComparison(m, result.data)) },
       quota: result.quota,
     };
 
