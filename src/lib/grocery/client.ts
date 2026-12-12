@@ -15,7 +15,9 @@ export const DEFAULT_GROCERY_API_BASE_URL = "https://azlabs.ai/api/v1/grocery";
 
 export function getApiBaseUrl(): string {
   const configured = process.env.GROCERY_API_BASE_URL?.trim();
-  return (configured || DEFAULT_GROCERY_API_BASE_URL).replace(/\/+$/, "");
+  const base = (configured || DEFAULT_GROCERY_API_BASE_URL).replace(/\/+$/, "");
+  if (new URL(base).protocol !== "https:") throw new Error("HTTPS required");
+  return base;
 }
 
 export function isValidAreaSlug(value: string | null | undefined): value is AreaSlug {
@@ -28,21 +30,9 @@ export function normalizeArea(value: string | null | undefined): AreaSlug {
   return isValidAreaSlug(normalized) ? normalized : DEFAULT_AREA;
 }
 
-/**
- * Effective price a shopper pays: lower loyalty-member price if available,
- * otherwise the shelf price. Mirrors AZ Labs API comparison logic.
- */
+/** Member-only prices are shown separately. */
 export function effectivePrice(offer: Pick<CompareOffer, "price" | "memberPrice">): number | null {
-  const shelf = typeof offer.price === "number" && Number.isFinite(offer.price) && offer.price > 0 ? offer.price : null;
-  const member =
-    typeof offer.memberPrice === "number" && Number.isFinite(offer.memberPrice) && offer.memberPrice > 0
-      ? offer.memberPrice
-      : null;
-
-  if (shelf !== null && member !== null) {
-    return Math.min(shelf, member);
-  }
-  return member ?? shelf;
+  return typeof offer.price === "number" && Number.isFinite(offer.price) && offer.price > 0 ? offer.price : null;
 }
 
 export function formatZar(amount: number | null | undefined): string {
@@ -64,6 +54,9 @@ export function storeDisplayName(store: string, fallback?: string): string {
 
 export function sortOffersByEffectivePrice(offers: readonly CompareOffer[]): CompareOffer[] {
   return [...offers].sort((a, b) => {
+    if (a.stockState !== b.stockState && (a.stockState === "in_stock" || b.stockState === "in_stock")) {
+      return a.stockState === "in_stock" ? -1 : 1;
+    }
     const aOut = a.stockState === "out_of_stock";
     const bOut = b.stockState === "out_of_stock";
     if (aOut !== bOut) return aOut ? 1 : -1;
@@ -150,6 +143,8 @@ export async function fetchCompareLive(
       Authorization: `Bearer ${apiKey}`,
       Accept: "application/json",
     },
+    signal: AbortSignal.timeout(8000),
+    redirect: "error",
     cache: "no-store",
   });
 
@@ -169,8 +164,10 @@ export async function fetchCompareLive(
     );
   }
 
+  if (!body || !("matches" in body) || !Array.isArray(body.matches) || !body.errors ||
+    body.matches.some((match) => !Array.isArray(match?.offers))) throw new Error("Invalid comparison");
   return {
-    data: body as CompareResponse,
+    data: body,
     quota,
   };
 }
@@ -185,6 +182,8 @@ export async function fetchStoresLive(
       Authorization: `Bearer ${apiKey}`,
       Accept: "application/json",
     },
+    signal: AbortSignal.timeout(8000),
+    redirect: "error",
     cache: "no-store",
   });
 
@@ -203,5 +202,6 @@ export async function fetchStoresLive(
     );
   }
 
-  return body as StoresResponse;
+  if (!body || !("retailers" in body) || !Array.isArray(body.retailers)) throw new Error("Invalid stores");
+  return body;
 }

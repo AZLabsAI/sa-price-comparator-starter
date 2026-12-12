@@ -1,3 +1,4 @@
+import { shelfComparison } from "./types";
 import {
   AREAS,
   DEFAULT_AREA,
@@ -720,8 +721,11 @@ export function buildDemoCompareResponse(query: string, area: AreaSlug): {
     .filter((item) => item.hits > 0)
     .sort((a, b) => b.hits - a.hits);
 
-  const matches = scored.length > 0 ? scored.map((item) => item.entry.match) : [DEMO_ENTRIES[0].match];
   const locations = demoLocations(area);
+  const matches = scored.map(({ entry }) => shelfComparison({
+    ...entry.match,
+    offers: entry.match.offers.map((o) => ({ ...o, sourceKind: "sample" })),
+  }, { locations, errors: {} }));
   const pricedAt = Object.fromEntries(Object.entries(locations).map(([store, loc]) => [store, loc.label]));
 
   const notices =
@@ -729,7 +733,7 @@ export function buildDemoCompareResponse(query: string, area: AreaSlug): {
       ? [
           {
             code: "demo_fallback",
-            message: `Demo catalogue has no entry for "${query}". Showing Clover Milk 2L sample — add GROCERY_API_KEY in .env.local for live searches across all SA retailers.`,
+            message: `Demo catalogue has no entry for "${query}". Add GROCERY_API_KEY in .env.local for live searches across all SA retailers.`,
           },
         ]
       : [

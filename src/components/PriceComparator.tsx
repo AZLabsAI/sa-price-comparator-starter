@@ -24,6 +24,7 @@ import {
   storeDisplayName,
 } from "@/lib/grocery/client";
 import {
+  priceEvidence,
   AREAS,
   DEFAULT_AREA,
   QUICK_STAPLES,
@@ -79,7 +80,7 @@ function MatchCard({
   const cheapestLabel =
     match.cheapestStores.length > 0
       ? match.cheapestStores.map((slug) => storeDisplayName(slug)).join(" & ")
-      : match.lowestPriceStores.map((slug) => storeDisplayName(slug)).join(" & ");
+      : "";
 
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-shadow hover:shadow-md">
@@ -107,7 +108,7 @@ function MatchCard({
               {showLowestStockCaveat && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 font-medium text-amber-800 ring-1 ring-amber-200">
                   <Info className="h-3 w-3" />
-                  Lower unconfirmed-stock price at{" "}
+                  Lowest listed price includes unconfirmed stock at{" "}
                   {match.lowestPriceStores.map((slug) => storeDisplayName(slug)).join(", ")}
                 </span>
               )}
@@ -172,6 +173,7 @@ function MatchCard({
                 </div>
 
                 <p className="text-sm font-medium text-slate-800">{offer.name}</p>
+                <p className="text-xs text-slate-600">{priceEvidence(offer, locationInfo)}</p>
 
                 <div className="flex flex-wrap items-center gap-2">
                   {hasMemberDiscount && (
@@ -209,13 +211,9 @@ function MatchCard({
               <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:justify-center">
                 <div className="text-left sm:text-right">
                   <div className="text-xl font-bold tabular-nums text-slate-900">
-                    {hasMemberDiscount ? formatZar(effective) : offer.priceFormatted || formatZar(effective)}
+                    {formatZar(effective)}
                   </div>
-                  {hasMemberDiscount && offer.price !== null && (
-                    <div className="text-xs tabular-nums text-slate-500">
-                      Shelf <span className="line-through">{offer.priceFormatted || formatZar(offer.price)}</span>
-                    </div>
-                  )}
+
                   {!hasMemberDiscount &&
                     typeof offer.oldPrice === "number" &&
                     typeof offer.price === "number" &&
@@ -226,7 +224,7 @@ function MatchCard({
                     )}
                 </div>
 
-                {buyHref ? (
+                {buyHref?.startsWith("https://") ? (
                   <a
                     href={buyHref}
                     target="_blank"
@@ -249,6 +247,7 @@ function MatchCard({
 }
 
 export default function PriceComparator({ initialApiKeyConfigured }: PriceComparatorProps) {
+  const [password, setPassword] = useState("");
   const [query, setQuery] = useState<string>(QUICK_STAPLES[0].query);
   const [area, setArea] = useState<AreaSlug>(DEFAULT_AREA);
   const [loading, setLoading] = useState<boolean>(false);
@@ -259,11 +258,13 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
   const runSearch = useCallback(async (searchQuery: string, selectedArea: AreaSlug) => {
     const trimmed = searchQuery.trim();
     if (!trimmed) return;
+    setResult(null);
     setLoading(true);
     setError(null);
     try {
       const params = new URLSearchParams({ q: trimmed, area: selectedArea, limit: "5" });
-      const res = await fetch(`/api/compare?${params.toString()}`);
+      const headers = { "X-Starter-Password": password };
+      const res = await fetch(`/api/compare?${params.toString()}`, { headers });
       const json = (await res.json()) as ProxyComparePayload & {
         error?: { code?: string; message?: string };
       };
@@ -272,14 +273,20 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
         return;
       }
       setResult(json);
+      if (!json.demo && !storesInfo) {
+        void fetch("/api/stores", { headers }).then(async (r) => {
+          if (r.ok) setStoresInfo(await r.json());
+        }).catch(() => {});
+      }
     } catch {
       setError("Network error while fetching prices. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [password, storesInfo]);
 
   useEffect(() => {
+    if (initialApiKeyConfigured) return;
     void (async () => {
       try {
         const res = await fetch("/api/stores");
@@ -291,7 +298,7 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
       }
     })();
     void runSearch(QUICK_STAPLES[0].query, DEFAULT_AREA);
-  }, [runSearch]);
+  }, [initialApiKeyConfigured]);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -321,7 +328,7 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
           <div className="flex items-start gap-2.5">
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <div>
-              <span className="font-semibold">Demo Mode active</span> — <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">GROCERY_API_KEY</code> is not set yet, so you are viewing realistic South African sample data. Add a free API key to query live store catalogues.
+              <span className="font-semibold">Demo Mode active</span> — <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">GROCERY_API_KEY</code> is not set yet, so you are viewing realistic South African sample data. Configure the server key and starter password to query retailer catalogues.
             </div>
           </div>
           <a
@@ -346,7 +353,7 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
             South African Grocery Price Comparator
           </h1>
           <p className="max-w-2xl text-sm text-slate-600">
-            Live shelf &amp; loyalty-card comparisons across Pick n Pay, Checkers Sixty60, Woolworths,
+            Shelf and loyalty-card comparisons across Pick n Pay, Checkers Sixty60, Woolworths,
             Shoprite, and Makro — unit-price normalized in ZAR.
           </p>
         </div>
@@ -380,6 +387,10 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
       </header>
 
       <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        {initialApiKeyConfigured && <label className="mb-3 block text-sm">Starter password
+          <input type="password" value={password} onChange={(event) => setPassword(event.target.value)}
+            className="ml-2 rounded border px-2 py-1" autoComplete="off" />
+        </label>}
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-12">
           <div className="relative sm:col-span-7">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -491,6 +502,7 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
         </div>
       )}
 
+      {result && <p className="mb-3 text-sm">{result.demo ? "Sample" : "API response"} · {result.data.area ?? "Area unknown"} · {result.data.fetchedAt ?? "Time unknown"}</p>}
       <main className="flex-1 space-y-5">
         {loading && !result && (
           <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
@@ -501,7 +513,7 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
         {result && result.data.matches.length === 0 && (
           <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
             <p className="text-base font-semibold text-slate-800">
-              No cross-store matches found for &ldquo;{result.data.query}&rdquo;
+              {retailerErrors.length ? "Partial results. No verified comparison for" : "No cross-store matches found for"} &ldquo;{result.data.query}&rdquo;
             </p>
             <p className="mt-1 text-sm text-slate-500">
               Try including the brand and pack size (for example &ldquo;Clover Milk 2L&rdquo; or
@@ -558,7 +570,7 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
           >
             AZ Labs Grocery Data API
           </a>{" "}
-          · Prices shown in ZAR (R) and fetched live.
+          · Prices shown in ZAR. Verify stock and offer terms.
         </div>
         <div className="flex items-center gap-3">
           <a
