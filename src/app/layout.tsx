@@ -5,6 +5,10 @@ export const metadata: Metadata = {
   title: "SA Grocery Price Comparator — AZ Labs Starter Kit",
   description:
     "Compare live South African grocery prices across Pick n Pay, Checkers, Woolworths, Shoprite, and Makro using the AZ Labs Grocery Data API.",
+  icons: {
+    icon: "/azlabs-logo.png",
+    apple: "/azlabs-logo.png",
+  },
 };
 
 export default function RootLayout({

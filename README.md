@@ -1,3 +1,9 @@
+<p>
+  <a href="https://azlabs.ai/products/grocery-api">
+    <img src="https://azlabs.ai/brand/cobalt/full-round-312.png" alt="AZ Labs" width="72" height="72" />
+  </a>
+</p>
+
 # SA Grocery Price Comparator Starter
 
 A cloneable **Next.js App Router + TypeScript + Tailwind CSS** starter kit wired to the live **[AZ Labs Grocery Data API](https://azlabs.ai/products/grocery-api)** (`https://azlabs.ai/api/v1/grocery`).

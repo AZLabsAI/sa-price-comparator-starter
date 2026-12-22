@@ -345,7 +345,8 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
 
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 py-1 pl-1.5 pr-3 text-xs font-semibold text-emerald-800">
+            <img src="/azlabs-logo.png" alt="AZ Labs" width={20} height={20} className="h-5 w-5 rounded-full" />
             <Store className="h-3.5 w-3.5" />
             AZ Labs Grocery Data API · Starter Kit
           </div>
@@ -560,7 +561,9 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
       </main>
 
       <footer className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-500 sm:flex-row">
-        <div>
+        <div className="flex items-center gap-2">
+          <img src="/azlabs-logo.png" alt="AZ Labs" width={24} height={24} className="h-6 w-6 shrink-0 rounded-full" />
+          <span>
           Powered by the{" "}
           <a
             href="https://azlabs.ai/products/grocery-api"
@@ -571,6 +574,7 @@ export default function PriceComparator({ initialApiKeyConfigured }: PriceCompar
             AZ Labs Grocery Data API
           </a>{" "}
           · Prices shown in ZAR. Verify stock and offer terms.
+          </span>
         </div>
         <div className="flex items-center gap-3">
           <a
