@@ -113,6 +113,14 @@ src/
 - Free API Keys: [https://azlabs.ai/dashboard](https://azlabs.ai/dashboard)
 - Interactive Docs & Pricing: [https://azlabs.ai/products/grocery-api](https://azlabs.ai/products/grocery-api)
 
+## South Africa API & Dataset Links
+
+- [South Africa Grocery Price API](https://azlabs.co.za/products/grocery-api/za) — live ZAR pricing across South African retailers
+- [South Africa Grocery Basket Index](https://azlabs.co.za/groceries/basket-index/za) — tracked South African staple basket prices
+- [South Africa Grocery Price API Guide](https://azlabs.co.za/guides/south-africa-grocery-price-api-guide) — integration guide for South African grocery price data
+- [AZ Labs Grocery Datasets](https://azlabs.ai/groceries/datasets) — downloadable basket snapshots and open datasets
+- Retailer API pages: [Checkers](https://azlabs.co.za/products/grocery-api/checkers), [Pick n Pay](https://azlabs.co.za/products/grocery-api/pick-n-pay), [Woolworths](https://azlabs.co.za/products/grocery-api/woolworths), [Makro](https://azlabs.co.za/products/grocery-api/makro), [Shoprite](https://azlabs.co.za/products/grocery-api/shoprite), and [SPAR](https://azlabs.co.za/products/grocery-api/spar)
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).
